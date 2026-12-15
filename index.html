@@ -325,7 +325,7 @@ more</button>
 <h2 class="rv">right now</h2>
 <div class="now rv-kids">
 <div class="nowc"><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></span><div><h3>watching</h3><ul><li>steel ball run</li><li>neon genesis evangelion</li></ul></div></div>
-<div class="nowc music" id="music" hidden><span class="nowi art" aria-hidden="true"><img id="mArt" alt="" width="48" height="48"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div class="mi"><h3>listening to <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></h3><a class="song" id="mSong" href="#" rel="noopener"></a><p class="artist" id="mArtist"></p></div></div>
+<div class="nowc music" id="music" hidden><span class="nowi art" aria-hidden="true"><img id="mArt" alt="" width="48" height="48"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div class="mi"><h3><span id="mHead">listening to</span> <span class="eq" id="mEq" aria-hidden="true"><i></i><i></i><i></i></span></h3><a class="song" id="mSong" href="#" rel="noopener"></a><p class="artist" id="mArtist"></p></div></div>
 </div>
 </div></section>
 
@@ -512,11 +512,12 @@ vw.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy
 vi.addEventListener('click',e=>e.stopPropagation());
 }
 
-/* live song from spotify via listenbrainz (free, works from a phone). hidden if it can't load or nothing is playing */
+/* song from spotify via listenbrainz (free, works from a phone). shows the song playing now, else the last one played, else hidden */
 {
 const USER='loaffie',box=document.getElementById('music'),el=k=>document.getElementById(k);
 let cur='';
-const show=t=>{if(!t||!t.track_name){cur='';box.hidden=true;return}
+const show=(t,live)=>{if(!t||!t.track_name){cur='';box.hidden=true;return}
+el('mHead').textContent=live?'listening to':'last listened to';el('mEq').hidden=!live;
 const key=t.track_name+'|'+(t.artist_name||'');if(key!==cur){cur=key;
 el('mSong').textContent=t.track_name;el('mArtist').textContent=t.artist_name||'';
 const i=t.additional_info||{},m=t.mbid_mapping||{};const u=[i.origin_url,i.spotify_id].find(x=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(x||''));
@@ -524,7 +525,8 @@ el('mSong').href=u||'#';
 const art=el('mArt'),wrap=art.parentNode;wrap.classList.remove('has');
 if(/^[0-9a-f-]{36}$/.test(m.caa_release_mbid||'')&&/^[0-9]+$/.test(String(m.caa_id||''))){art.onload=()=>wrap.classList.add('has');art.src='https://coverartarchive.org/release/'+m.caa_release_mbid+'/'+m.caa_id+'-250.jpg'}}
 box.hidden=false};
-const load=()=>fetch('https://api.listenbrainz.org/1/user/'+USER+'/playing-now').then(r=>r.ok?r.json():null).then(j=>{const l=j&&j.payload&&j.payload.listens;show(l&&l[0]&&l[0].track_metadata)}).catch(()=>show(null));
+const api='https://api.listenbrainz.org/1/user/'+USER,get=u=>fetch(u).then(r=>r.ok?r.json():null).then(j=>{const l=j&&j.payload&&j.payload.listens;return l&&l[0]&&l[0].track_metadata}).catch(()=>null);
+const load=()=>get(api+'/playing-now').then(t=>t?show(t,true):get(api+'/listens?count=1').then(t=>show(t,false)));
 load();setInterval(()=>{if(!document.hidden)load()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
