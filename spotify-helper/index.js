@@ -1,4 +1,4 @@
-// loaf's song card: tells loaffie.github.io what's playing on spotify.
+// loaf's song card: tells loaffie.github.io what's playing on spotify (deployed from github).
 // secrets (set in cloudflare, never in this code): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET
 // kv binding: SONG
 const SITE = 'https://loaffie.github.io';
