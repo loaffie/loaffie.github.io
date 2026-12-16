@@ -1,0 +1,11 @@
+// settings for loaf's spotify helper (the loaf-sife worker on cloudflare).
+// the spotify id and secret are kept in cloudflare, never here.
+{
+  "name": "loaf-sife",
+  "main": "index.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "kv_namespaces": [
+    { "binding": "SONG", "id": "cb7e9c3917cd47c19ab1f9f252fb77cc" }
+  ]
+}
