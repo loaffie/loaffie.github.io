@@ -273,6 +273,9 @@ html.night{--butter2:#2C2718}
 html.night .nowc{box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .music{flex:1 1 320px;max-width:460px}
 .music .mi{flex:1}
+.mplay{margin-top:14px}
+.mtip{margin:0 0 8px;font-size:14px;font-weight:700;opacity:.8}
+.mplay iframe{display:block;border:0;border-radius:14px;width:100%;height:80px;background:rgba(0,0,0,.06)}
 .nowi.art{position:relative;overflow:hidden}
 .nowi.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 .nowi.art.has img{display:block}
@@ -328,7 +331,7 @@ more</button>
 <h2 class="rv">right now</h2>
 <div class="now rv-kids">
 <div class="nowc"><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></span><div><h3>watching</h3><ul><li>steel ball run</li><li>neon genesis evangelion</li></ul></div></div>
-<div class="nowc music" id="music" hidden><span class="nowi art" aria-hidden="true"><img id="mArt" alt="" width="48" height="48"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div class="mi"><h3><span id="mHead">listening to</span> <span class="eq" id="mEq" aria-hidden="true"><i></i><i></i><i></i></span></h3><a class="song" id="mSong" href="#" rel="noopener"></a><p class="artist" id="mArtist"></p><div class="mlive" id="mLive" hidden><div class="bar" aria-hidden="true"><span id="mBar"></span></div><p class="times"><span id="mNow">0:00</span><span id="mEnd">0:00</span></p></div></div></div>
+<div class="nowc music" id="music" hidden><span class="nowi art" aria-hidden="true"><img id="mArt" alt="" width="48" height="48"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div class="mi"><h3><span id="mHead">listening to</span> <span class="eq" id="mEq" aria-hidden="true"><i></i><i></i><i></i></span></h3><a class="song" id="mSong" href="#" rel="noopener"></a><p class="artist" id="mArtist"></p><div class="mlive" id="mLive" hidden><div class="bar" aria-hidden="true"><span id="mBar"></span></div><p class="times"><span id="mNow">0:00</span><span id="mEnd">0:00</span></p></div><div class="mplay" id="mPlay" hidden><p class="mtip">give a listen to whatever im hearing right now!</p><iframe id="mFrame" title="spotify player for loaf's song" width="100%" height="80" allow="encrypted-media; clipboard-write" loading="lazy"></iframe></div></div></div>
 </div>
 </div></section>
 
@@ -522,7 +525,7 @@ const HELPER='https://loaf-sife.abdurlerman.workers.dev/now',LB='https://api.lis
 const box=document.getElementById('music'),el=k=>document.getElementById(k);
 const fmt=ms=>{ms=Math.max(0,ms);const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const okLink=u=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(u||'')?u:'#';
-let cur='',clock=null,tick=null;
+let cur='',clock=null,tick=null,curId='',touched=false;
 const paint=()=>{if(!clock)return;const n=Math.min(Date.now()-clock.start,clock.dur);el('mBar').style.width=(clock.dur?n/clock.dur*100:0)+'%';el('mNow').textContent=fmt(n);el('mEnd').textContent=fmt(clock.dur)};
 /* s = {name, artists, url, art, live, progress, duration} */
 const show=s=>{if(!s||!s.name){cur='';box.hidden=true;clock=null;clearInterval(tick);return}
@@ -533,7 +536,12 @@ const art=el('mArt'),wrap=art.parentNode;wrap.classList.remove('has');art.remove
 if(s.art){art.onload=()=>wrap.classList.add('has');art.src=s.art}}
 const timed=s.live&&s.duration>0&&s.progress>=0;el('mLive').hidden=!timed;clearInterval(tick);
 if(timed){clock={start:Date.now()-s.progress,dur:s.duration};paint();tick=setInterval(paint,1000)}else clock=null;
+const id=(/^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]+)$/.exec(okLink(s.url))||[])[1];
+if(id&&!touched&&id!==curId){curId=id;el('mFrame').src='https://open.spotify.com/embed/track/'+id+'?utm_source=generator'}
+el('mPlay').hidden=!curId;
 box.hidden=false};
+/* once someone taps the player, keep their song playing: no more swapping this visit */
+addEventListener('blur',()=>{setTimeout(()=>{if(document.activeElement===el('mFrame'))touched=true},0)});
 const fromHelper=()=>fetch(HELPER).then(r=>r.ok?r.json():null).then(j=>j&&j.name?{name:String(j.name),artists:String(j.artists||''),url:j.url,
   art:/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(j.art||'')?j.art:'',live:!!j.playing,progress:+j.progress||0,duration:+j.duration||0}:null).catch(()=>null);
 const lb=u=>fetch(u).then(r=>r.ok?r.json():null).then(j=>{const l=j&&j.payload&&j.payload.listens;return l&&l[0]&&l[0].track_metadata}).catch(()=>null);
