@@ -233,13 +233,17 @@ footer .top:hover{color:var(--ink)}
 .visits{font-weight:700}
 .visits b{color:var(--ink)}
 .tops{flex:1 1 320px;max-width:460px}
-.tops ol{list-style:none;margin:0;padding:0;counter-reset:t}
-.nowc.tops li{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:400}
-.nowc.tops li::before{counter-increment:t;content:counter(t);display:block;width:16px;height:auto;margin:0;border-radius:0;background:none;font-family:'DynaPuff',sans-serif;font-weight:700;color:var(--pink);text-align:center;flex:none}
-.tops img{width:36px;height:36px;border-radius:9px;flex:none;object-fit:cover}
-.tops .tt{min-width:0}
-.tops .tt a{display:block;font-weight:800;color:var(--ink);text-decoration:none;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tops .tt span{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowc.tops{flex-direction:column;gap:12px}
+.tops .thead{display:flex;align-items:center;gap:14px}
+.tops .thead h3{margin:0}
+.tops ol{list-style:none;margin:0;padding:0;counter-reset:t;width:100%}
+.nowc.tops li{display:grid;grid-template-columns:20px 44px minmax(0,1fr);align-items:center;gap:12px;padding:8px 0;font-weight:500;border-top:1px dashed var(--line)}
+.nowc.tops li:first-child{border-top:0;padding-top:0}
+.nowc.tops li::before{counter-increment:t;content:counter(t);display:block;width:auto;height:auto;margin:0;border-radius:0;background:none;font-family:'DynaPuff',sans-serif;font-weight:700;font-size:18px;line-height:1;color:var(--pink);text-align:center}
+.tops img,.tops .noart{width:44px;height:44px;border-radius:12px;object-fit:cover;display:block;background:var(--butter2)}
+.tops .tt a{display:block;font-weight:700;color:var(--ink);text-decoration:none;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tops .tt a[href]:hover{text-decoration:underline}
+.tops .tt span{display:block;color:var(--mute);font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* polish */
 .hero .wrap{padding-top:64px;padding-bottom:84px}
 .sub{font-size:21px}
@@ -306,6 +310,24 @@ html.night .nowc{box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 @media(prefers-reduced-motion:reduce){.eq i{animation:none;height:10px}}
+/* contact jump */
+#contact{scroll-margin-top:96px}
+.links .pill.ping{animation:ping 1s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0) * 120ms) 2 both}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(240,141,182,.75);transform:none}30%{transform:scale(1.14) rotate(-6deg)}60%{transform:scale(.98)}100%{box-shadow:0 0 0 16px rgba(240,141,182,0);transform:none}}
+.handle span{border-radius:999px;transition:background-color .4s,box-shadow .4s;transition-delay:calc(var(--d,0) * 120ms)}
+.handle span.ping{background:rgba(240,141,182,.3);box-shadow:0 0 0 6px rgba(240,141,182,.3)}
+/* footer */
+footer .wrap{align-items:center}
+footer .top{margin-left:auto}
+.hire a{white-space:nowrap}
+.visits .bang{color:var(--pink)}
+.visits .bang.lots{display:inline-block;letter-spacing:.04em;animation:jiggle 1.2s ease 1s 2}
+/* lighter: stop moving things that are off screen */
+.off .bubbles span,.off h2::after{animation-play-state:paused}
+/* phones: no stuck hover after a tap */
+@media(hover:none){.pill:hover,.tags li:hover,.tags li:nth-child(even):hover,.favs li:hover img,.sw:hover i,.strip img:hover,.pair img:hover,.strip img:nth-child(even):hover,.me:hover,#night:hover svg,.vb:hover{transform:none}.pill:hover{background:var(--blue)}.pill.lock:hover,.pill.ic.sm:hover,html.night .pill.lock:hover{background:var(--card)}.pill.ghost:hover,html.night .pill.ghost:hover{background:transparent}.pill:active{transform:scale(.94)}}
+@media(max-width:480px){.wrap{padding:0 18px}.now{gap:14px}.nowc{padding:18px 18px 16px;gap:14px}.music,.tops{max-width:none}.favs>div{padding:18px 18px 10px}.hire{font-size:16px;padding:14px 16px}footer{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.links .pill.ping,.visits .bang.lots{animation:none}.handle span{transition:none}}
 </style>
 </head>
 <body>
@@ -325,6 +347,7 @@ more</button>
 <div class="hello"><h1>hi, i'm loaf</h1><img class="me" src="img/me.webp" alt="my profile picture" width="320" height="320"></div>
 <p class="sub">aka loaffie! he/him^^</p>
 <p class="bday">birthday: february 12th <span class="count" id="count" hidden></span></p>
+<div id="contact">
 <div class="links">
 <a class="pill ic" href="https://youtube.com/@existingloaf" aria-label="youtube" title="youtube"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
 <a class="pill ic" href="https://www.instagram.com/loafstech/" aria-label="instagram @loafstech" title="instagram @loafstech"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
@@ -336,9 +359,10 @@ more</button>
 <span>email: <a href="mailto:loafstechwithin@gmail.com"><b>loafstechwithin@gmail.com</b></a></span>
 </div>
 </div>
+</div>
 <div class="pic">
 <!-- Alya pictures: swap img/alya-1.jpg to img/alya-16.jpg for drawings later, keeping the same names. -->
-<button class="photo" id="alya" type="button" aria-label="alya the cat. tap for another photo"><img id="alyaImg" src="img/alya-1.jpg" alt="alya, a silver tabby scottish fold with a pink collar and bell"></button>
+<button class="photo" id="alya" type="button" aria-label="alya the cat. tap for another photo"><img id="alyaImg" src="img/s/alya-1.webp" width="479" height="480" alt="alya, a silver tabby scottish fold with a pink collar and bell"></button>
 <p class="cap">this is alya. tap her.</p>
 </div>
 </div></div>
@@ -348,7 +372,7 @@ more</button>
 <div class="now rv-kids">
 <div class="nowc"><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></span><div><h3>watching</h3><ul><li>steel ball run</li><li>neon genesis evangelion</li></ul></div></div>
 <div class="nowc music" id="music" hidden><span class="nowi art" aria-hidden="true"><img id="mArt" alt="" width="48" height="48"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div class="mi"><h3><span id="mHead">listening to</span> <span class="eq" id="mEq" aria-hidden="true"><i></i><i></i><i></i></span></h3><a class="song" id="mSong" href="#" rel="noopener"></a><p class="artist" id="mArtist"></p><div class="mlive" id="mLive" hidden><div class="bar" aria-hidden="true"><span id="mBar"></span></div><p class="times"><span id="mNow">0:00</span><span id="mEnd">0:00</span></p></div></div><div class="mplay" id="mPlay" hidden><p class="mtip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>give a listen to this song!</p><div class="mframe"><iframe id="mFrame" title="spotify player for loaf's song" width="100%" height="80" allow="encrypted-media; clipboard-write" loading="lazy"></iframe></div></div></div>
-<div class="nowc tops" id="tops" hidden><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span><div class="mi"><h3>top songs this month</h3><ol id="topList"></ol></div></div>
+<div class="nowc tops" id="tops" hidden><div class="thead"><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span><h3>top songs this month</h3></div><ol id="topList"></ol></div>
 </div>
 </div></section>
 
@@ -392,33 +416,32 @@ more</button>
 <h2 class="rv">alya</h2>
 <p>she reminds me of alya from alya can't hide her feelings in russian! grey-haired and cute just like her &lt;3</p>
 <div class="pair rv-kids">
-<figure><img src="img/alya-1.jpg" alt="my alya, a silver tabby scottish fold" width="899" height="900"><figcaption>my alya</figcaption></figure>
-<figure><img src="img/alya-anime.jpg" alt="alya from alya can't hide her feelings in russian, laughing" width="736" height="920"><figcaption>alya from the anime</figcaption></figure>
+<figure><img src="img/s/alya-1.webp" data-full="img/alya-1.jpg" alt="my alya, a silver tabby scottish fold" width="479" height="480" loading="lazy" decoding="async"><figcaption>my alya</figcaption></figure>
+<figure><img src="img/s/alya-anime.webp" data-full="img/alya-anime.jpg" alt="alya from alya can't hide her feelings in russian, laughing" width="384" height="480" loading="lazy" decoding="async"><figcaption>alya from the anime</figcaption></figure>
 </div>
 <div class="strip rv-kids">
-<img src="img/alya-2.jpg" alt="alya looking up with big amber eyes">
-<img src="img/alya-3.jpg" alt="alya with her pink collar and bell">
-<img src="img/alya-4.jpg" alt="alya asleep">
-<img src="img/alya-5.jpg" alt="alya looking down with her pink collar" loading="lazy">
-<img src="img/alya-6.jpg" alt="alya stretched out on a ledge" loading="lazy">
-<img src="img/alya-7.jpg" alt="alya curled up in her round bed" loading="lazy">
-<img src="img/alya-8.jpg" alt="alya sitting up and looking back" loading="lazy">
-<img src="img/alya-9.jpg" alt="alya meowing on a fluffy rug" loading="lazy">
-<img src="img/alya-10.jpg" alt="alya getting chin scratches" loading="lazy">
-<img src="img/alya-11.jpg" alt="alya half asleep" loading="lazy">
-<img src="img/alya-12.jpg" alt="alya lounging with her paws out" loading="lazy">
-<img src="img/alya-13.jpg" alt="alya loafing" loading="lazy">
-<img src="img/alya-14.jpg" alt="alya peeking out of a bag" loading="lazy">
-<img src="img/alya-15.jpg" alt="alya staring with big amber eyes" loading="lazy">
-<img src="img/alya-16.jpg" alt="alya napping on a chair" loading="lazy">
+<img src="img/s/alya-2.webp" data-full="img/alya-2.jpg" alt="alya looking up with big amber eyes" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-3.webp" data-full="img/alya-3.jpg" alt="alya with her pink collar and bell" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-4.webp" data-full="img/alya-4.jpg" alt="alya asleep" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-5.webp" data-full="img/alya-5.jpg" alt="alya looking down with her pink collar" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-6.webp" data-full="img/alya-6.jpg" alt="alya stretched out on a ledge" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-7.webp" data-full="img/alya-7.jpg" alt="alya curled up in her round bed" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-8.webp" data-full="img/alya-8.jpg" alt="alya sitting up and looking back" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-9.webp" data-full="img/alya-9.jpg" alt="alya meowing on a fluffy rug" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-10.webp" data-full="img/alya-10.jpg" alt="alya getting chin scratches" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-11.webp" data-full="img/alya-11.jpg" alt="alya half asleep" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-12.webp" data-full="img/alya-12.jpg" alt="alya lounging with her paws out" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-13.webp" data-full="img/alya-13.jpg" alt="alya loafing" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-14.webp" data-full="img/alya-14.jpg" alt="alya peeking out of a bag" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-15.webp" data-full="img/alya-15.jpg" alt="alya staring with big amber eyes" width="480" height="480" loading="lazy" decoding="async">
+<img src="img/s/alya-16.webp" data-full="img/alya-16.jpg" alt="alya napping on a chair" width="480" height="480" loading="lazy" decoding="async">
 </div>
 </div></section>
 </main>
 
 <footer class="sec s-lav"><div class="wrap">
-<p class="hire">want a website like this? <a href="mailto:loafstechwithin@gmail.com?subject=a%20website%20like%20yours">contact me^^</a></p>
-<span>loaf's home online</span>
-<span class="visits" id="visits" hidden>you're visitor #<b id="vNum"></b></span>
+<p class="hire">want a website like this? <a href="#contact" id="hireLink">contact me^^</a></p>
+<span class="visits" id="visits" hidden>you're visitor #<b id="vNum"></b><span class="bang" id="vBang">!</span></span>
 <a class="top" href="#top">back to top</a>
 </div></footer>
 
@@ -480,7 +503,7 @@ $('padlock').classList.add('open');if(!calmD){const bu=$('burst');bu.innerHTML='
 }catch(x){err.textContent="that passphrase didn't open it. check the words and try again.";pass.select();const db=$('dlgBody');db.classList.remove('shake');void db.offsetWidth;db.classList.add('shake')}
 open.disabled=false;open.textContent='open';
 });
-const pics=Array.from({length:16},(_,i)=>'img/alya-'+(i+1)+'.jpg');let n=0;
+const pics=Array.from({length:16},(_,i)=>'img/s/alya-'+(i+1)+'.webp');let n=0;
 const ph=$('alya');
 ph.addEventListener('click',()=>{n=(n+1)%pics.length;$('alyaImg').src=pics[n];ph.classList.remove('hop');void ph.offsetWidth;ph.classList.add('hop')});
 const cp=$('copied');let ct;
@@ -502,7 +525,7 @@ if('IntersectionObserver' in window&&!calm){const io=new IntersectionObserver(es
 else els.forEach(e=>e.classList.add('in'));
 const cols=['#C9B6F2','#BFDDF7','#F7AECB','#BFEBD6','#D3D8FB'];
 if(!calm){for(const id of ['bubbles','bubbles2']){const b=document.getElementById(id);if(!b)continue;
-for(let j=0;j<9;j++){const s=document.createElement('span');const z=18+Math.random()*46;
+for(let j=0,m=innerWidth<760?5:9;j<m;j++){const s=document.createElement('span');const z=18+Math.random()*46;
 s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*96}%;background:${cols[j%cols.length]};animation-duration:${14+Math.random()*14}s;animation-delay:${-Math.random()*20}s;--x:${(Math.random()*80-40).toFixed(0)}px`;b.append(s)}}}
 const dlg=document.getElementById('dlg');
 document.addEventListener('click',e=>{if(calm||document.querySelector('dialog[open]')||!e.detail)return;
@@ -525,7 +548,7 @@ const c=$('count');if(c){const now=new Date(),t=new Date(now.getFullYear(),now.g
 c.textContent=d===0?"it's today!!":d===1?'tomorrow!':d+' days to go!';if(d===0)c.classList.add('today');c.hidden=false}
 /* alya photo viewer */
 const v=$('viewer'),vi=$('vImg'),vc=$('vCount');const imgs=[...document.querySelectorAll('.pair img,.strip img')];let k=0;
-const show=i=>{k=(i+imgs.length)%imgs.length;vi.src=imgs[k].currentSrc||imgs[k].src;vi.alt=imgs[k].alt;vc.textContent=(k+1)+' / '+imgs.length;vi.classList.remove('in');void vi.offsetWidth;vi.classList.add('in')};
+const show=i=>{k=(i+imgs.length)%imgs.length;vi.src=imgs[k].dataset.full||imgs[k].currentSrc||imgs[k].src;vi.alt=imgs[k].alt;vc.textContent=(k+1)+' / '+imgs.length;vi.classList.remove('in');void vi.offsetWidth;vi.classList.add('in')};
 imgs.forEach((im,i)=>{im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label',im.alt+', see bigger');const go=()=>{show(i);root.classList.add('dlg-open');v.showModal();$('vClose').focus({preventScroll:true})};im.addEventListener('click',go);im.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
 $('vPrev').addEventListener('click',()=>show(k-1));$('vNext').addEventListener('click',()=>show(k+1));$('vClose').addEventListener('click',()=>v.close());
 v.addEventListener('close',()=>{root.classList.remove('dlg-open');imgs[k]&&imgs[k].focus({preventScroll:true})});
@@ -556,7 +579,7 @@ if(s.art){art.onload=()=>wrap.classList.add('has');art.src=s.art}}
 const timed=s.live&&s.duration>0&&s.progress>=0;el('mLive').hidden=!timed;clearInterval(tick);
 if(timed){clock={start:Date.now()-s.progress,dur:s.duration};paint();tick=setInterval(paint,1000)}else clock=null;
 const id=(/^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]+)$/.exec(okLink(s.url))||[])[1];
-if(id&&!touched&&id!==curId){curId=id;el('mFrame').src='https://open.spotify.com/embed/track/'+id+'?utm_source=generator'}
+if(id&&!touched&&id!==curId){curId=id;const f=el('mFrame'),u='https://open.spotify.com/embed/track/'+id+'?utm_source=generator';if(document.readyState==='complete')f.src=u;else addEventListener('load',()=>{if(curId===id)f.src=u},{once:true})}
 el('mPlay').hidden=!curId;
 box.hidden=false};
 /* once someone taps the player, keep their song playing: no more swapping this visit */
@@ -576,12 +599,25 @@ const H='https://loaf-sife.abdurlerman.workers.dev',el=k=>document.getElementByI
 const okLink=u=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(u||'')?u:'',okArt=u=>/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(u||'')?u:'';
 fetch(H+'/top').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list)||!list.length)return;const ol=el('topList');
 list.slice(0,5).forEach(t=>{if(!t||!t.name)return;const li=document.createElement('li');
-if(okArt(t.art)){const im=document.createElement('img');im.src=t.art;im.alt='';im.width=36;im.height=36;im.loading='lazy';li.append(im)}
+if(okArt(t.art)){const im=document.createElement('img');im.src=t.art;im.alt='';im.width=44;im.height=44;im.loading='lazy';im.decoding='async';li.append(im)}else{const no=document.createElement('span');no.className='noart';li.append(no)}
 const d=document.createElement('div');d.className='tt';const a=document.createElement('a');a.textContent=String(t.name);
 const u=okLink(t.url);if(u){a.href=u;a.target='_blank';a.rel='noopener'}const sp=document.createElement('span');sp.textContent=String(t.artists||'');
 d.append(a,sp);li.append(d);ol.append(li)});if(ol.children.length)el('tops').hidden=false}).catch(()=>{});
 let first=false;try{first=!sessionStorage.getItem('lv');sessionStorage.setItem('lv','1')}catch(e){}
-fetch(H+'/visit',{method:first?'POST':'GET'}).then(r=>r.ok?r.json():null).then(j=>{const n=j&&+j.visits;if(n>0){el('vNum').textContent=n.toLocaleString('en');el('visits').hidden=false}}).catch(()=>{});
+fetch(H+'/visit',{method:first?'POST':'GET'}).then(r=>r.ok?r.json():null).then(j=>{const n=j&&+j.visits;if(n>0){el('vNum').textContent=n.toLocaleString('en');const b=el('vBang');b.textContent=n%50===0?'!!!':'!';b.classList.toggle('lots',n%50===0);el('visits').hidden=false}}).catch(()=>{});
+}
+/* "contact me" jumps up to the links and lights them up; moving bits pause off screen */
+{
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const box=document.getElementById('contact'),hl=document.getElementById('hireLink');
+if(box&&hl)hl.addEventListener('click',e=>{e.preventDefault();
+box.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});
+let done=false;const go=()=>{if(done)return;done=true;
+const ps=[...box.querySelectorAll('.links .pill,.handle span')];
+ps.forEach((p,i)=>{p.classList.remove('ping');void p.offsetWidth;p.style.setProperty('--d',i);p.classList.add('ping')});
+clearTimeout(box._t);box._t=setTimeout(()=>ps.forEach(p=>p.classList.remove('ping')),2800)};
+if('onscrollend' in window)addEventListener('scrollend',go,{once:true});setTimeout(go,calm?0:900)});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));document.querySelectorAll('.hero,.sec').forEach(x=>io.observe(x))}
 }
 </script>
 </body>
