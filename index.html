@@ -617,7 +617,7 @@ const box=document.getElementById('contact'),hl=document.getElementById('hireLin
 if(box&&hl)hl.addEventListener('click',e=>{e.preventDefault();
 box.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});
 let done=false;const go=()=>{if(done)return;done=true;
-const ps=[...box.querySelectorAll('.links .pill,.handle span')];
+const ps=[...box.querySelectorAll('.links .pill:not([aria-label="youtube"]),.handle span')];
 ps.forEach((p,i)=>{p.classList.remove('ping');void p.offsetWidth;p.style.setProperty('--d',i);p.classList.add('ping')});
 clearTimeout(box._t);box._t=setTimeout(()=>ps.forEach(p=>p.classList.remove('ping')),2800)};
 if('onscrollend' in window)addEventListener('scrollend',go,{once:true});setTimeout(go,calm?0:900)});
