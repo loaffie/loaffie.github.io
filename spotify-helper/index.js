@@ -2,14 +2,15 @@
 // secrets (set in cloudflare, never in this code): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET
 // kv binding: SONG
 const SITE = 'https://loaffie.github.io';
-const SCOPES = 'user-read-currently-playing user-read-recently-played';
-let access = { tok: null, exp: 0 }, last = { at: 0, o: null };
+const SCOPES = 'user-read-currently-playing user-read-recently-played user-top-read';
+let access = { tok: null, exp: 0 }, last = { at: 0, o: null }, top = { at: 0, o: null };
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), cb = url.origin + '/callback';
     if (url.pathname === '/login') {
-      if (await env.SONG.get('refresh')) return text('already set up', 403);
+      // only open while there is no link yet, or the saved link lacks a newer permission
+      if (await env.SONG.get('refresh') && (await env.SONG.get('scope')) === SCOPES) return text('already set up', 403);
       const state = crypto.randomUUID();
       await env.SONG.put('state:' + state, '1', { expirationTtl: 600 });
       const q = new URLSearchParams({ client_id: env.SPOTIFY_CLIENT_ID, response_type: 'code', redirect_uri: cb, scope: SCOPES, state });
@@ -19,15 +20,39 @@ export default {
       const state = url.searchParams.get('state') || '', code = url.searchParams.get('code');
       if (!code || !(await env.SONG.get('state:' + state))) return text('that link expired, open /login again', 400);
       await env.SONG.delete('state:' + state);
-      if (await env.SONG.get('refresh')) return text('already set up', 403);
       const t = await token(env, { grant_type: 'authorization_code', code, redirect_uri: cb });
       if (!t.refresh_token) return text('spotify said no, try /login again', 400);
+      const who = await me(t.access_token);
+      if (!who) return text('spotify said no, try /login again', 400);
+      // re-linking: only the same spotify account that is already linked may replace the link
+      if (await env.SONG.get('refresh')) {
+        let owner = await env.SONG.get('owner');
+        if (!owner) { const o = await spotify(env, '/me'); owner = o && o.id; }
+        if (!owner || owner !== who) return text('already set up', 403);
+      }
       await env.SONG.put('refresh', t.refresh_token);
+      await env.SONG.put('owner', who);
+      await env.SONG.put('scope', SCOPES);
+      access = { tok: null, exp: 0 }; top = { at: 0, o: null };
       return text('all set! you can close this tab.');
     }
     if (url.pathname === '/now') {
       if (!last.o || Date.now() - last.at > 5000) last = { at: Date.now(), o: await now(env) };
       return json(last.o);
+    }
+    if (url.pathname === '/top') {
+      if (!top.o || Date.now() - top.at > 600000) {
+        const r = await spotify(env, '/me/top/tracks?time_range=short_term&limit=5');
+        const o = r && r.items ? r.items.map(pick) : null;
+        if (o) top = { at: Date.now(), o }; else if (!top.o) return json([]);
+      }
+      return json(top.o);
+    }
+    if (url.pathname === '/visit') {
+      // a plain visitor count: one number, nothing about who visited
+      let n = +(await env.SONG.get('visits')) || 0;
+      if (req.method === 'POST') { n += 1; await env.SONG.put('visits', String(n)); }
+      return json({ visits: n });
     }
     return text('nothing here', 404);
   }
@@ -49,6 +74,11 @@ function pick(t) {
     url: t.external_urls && t.external_urls.spotify, art: (im[1] || im[0] || {}).url };
 }
 
+async function me(tok) {
+  const r = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: 'Bearer ' + tok } });
+  return r.status === 200 ? (await r.json()).id : null;
+}
+
 async function spotify(env, path) {
   if (!access.tok || Date.now() > access.exp) {
     const r = await env.SONG.get('refresh');
@@ -59,7 +89,7 @@ async function spotify(env, path) {
     access = { tok: t.access_token, exp: Date.now() + (t.expires_in - 60) * 1000 };
   }
   const res = await fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + access.tok } });
-  if (res.status === 401) access.tok = null;
+  if (res.status === 401 || res.status === 403) access.tok = null;
   return res.status === 200 ? res.json() : null;
 }
 

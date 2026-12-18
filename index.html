@@ -227,6 +227,19 @@ html.night #night .moon{display:none}
 html.night .vb.vclose{background:#F7AECB}
 footer .top{color:var(--mute);font-weight:700;text-decoration:none;border-bottom:2px dotted var(--lav)}
 footer .top:hover{color:var(--ink)}
+.hire{flex:1 0 100%;margin:0 0 14px;padding:16px 22px;border-radius:22px;background:var(--card);color:var(--ink);font-family:'DynaPuff','M PLUS Rounded 1c',sans-serif;font-weight:700;font-size:17px;text-align:center;box-shadow:0 5px 0 rgba(201,182,242,.45)}
+.hire a{color:var(--ink);text-decoration:none;border-bottom:3px solid var(--pink)}
+.hire a:hover{color:var(--pink)}
+.visits{font-weight:700}
+.visits b{color:var(--ink)}
+.tops{flex:1 1 320px;max-width:460px}
+.tops ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.nowc.tops li{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:400}
+.nowc.tops li::before{counter-increment:t;content:counter(t);display:block;width:16px;height:auto;margin:0;border-radius:0;background:none;font-family:'DynaPuff',sans-serif;font-weight:700;color:var(--pink);text-align:center;flex:none}
+.tops img{width:36px;height:36px;border-radius:9px;flex:none;object-fit:cover}
+.tops .tt{min-width:0}
+.tops .tt a{display:block;font-weight:800;color:var(--ink);text-decoration:none;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tops .tt span{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* polish */
 .hero .wrap{padding-top:64px;padding-bottom:84px}
 .sub{font-size:21px}
@@ -335,6 +348,7 @@ more</button>
 <div class="now rv-kids">
 <div class="nowc"><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></span><div><h3>watching</h3><ul><li>steel ball run</li><li>neon genesis evangelion</li></ul></div></div>
 <div class="nowc music" id="music" hidden><span class="nowi art" aria-hidden="true"><img id="mArt" alt="" width="48" height="48"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div class="mi"><h3><span id="mHead">listening to</span> <span class="eq" id="mEq" aria-hidden="true"><i></i><i></i><i></i></span></h3><a class="song" id="mSong" href="#" rel="noopener"></a><p class="artist" id="mArtist"></p><div class="mlive" id="mLive" hidden><div class="bar" aria-hidden="true"><span id="mBar"></span></div><p class="times"><span id="mNow">0:00</span><span id="mEnd">0:00</span></p></div></div><div class="mplay" id="mPlay" hidden><p class="mtip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>give a listen to this song!</p><div class="mframe"><iframe id="mFrame" title="spotify player for loaf's song" width="100%" height="80" allow="encrypted-media; clipboard-write" loading="lazy"></iframe></div></div></div>
+<div class="nowc tops" id="tops" hidden><span class="nowi" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span><div class="mi"><h3>top songs this month</h3><ol id="topList"></ol></div></div>
 </div>
 </div></section>
 
@@ -402,7 +416,9 @@ more</button>
 </main>
 
 <footer class="sec s-lav"><div class="wrap">
+<p class="hire">want a website like this? <a href="mailto:loafstechwithin@gmail.com?subject=a%20website%20like%20yours">contact me^^</a></p>
 <span>loaf's home online</span>
+<span class="visits" id="visits" hidden>you're visitor #<b id="vNum"></b></span>
 <a class="top" href="#top">back to top</a>
 </div></footer>
 
@@ -553,6 +569,19 @@ const fromLB=()=>lb(LB+'/playing-now').then(t=>t?[t,true]:lb(LB+'/listens?count=
 const load=()=>fromHelper().then(s=>s||fromLB()).then(show);
 load();setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+/* top songs this month + visitor count, both from loaf's helper */
+{
+const H='https://loaf-sife.abdurlerman.workers.dev',el=k=>document.getElementById(k);
+const okLink=u=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(u||'')?u:'',okArt=u=>/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(u||'')?u:'';
+fetch(H+'/top').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list)||!list.length)return;const ol=el('topList');
+list.slice(0,5).forEach(t=>{if(!t||!t.name)return;const li=document.createElement('li');
+if(okArt(t.art)){const im=document.createElement('img');im.src=t.art;im.alt='';im.width=36;im.height=36;im.loading='lazy';li.append(im)}
+const d=document.createElement('div');d.className='tt';const a=document.createElement('a');a.textContent=String(t.name);
+const u=okLink(t.url);if(u){a.href=u;a.target='_blank';a.rel='noopener'}const sp=document.createElement('span');sp.textContent=String(t.artists||'');
+d.append(a,sp);li.append(d);ol.append(li)});if(ol.children.length)el('tops').hidden=false}).catch(()=>{});
+let first=false;try{first=!sessionStorage.getItem('lv');sessionStorage.setItem('lv','1')}catch(e){}
+fetch(H+'/visit',{method:first?'POST':'GET'}).then(r=>r.ok?r.json():null).then(j=>{const n=j&&+j.visits;if(n>0){el('vNum').textContent=n.toLocaleString('en');el('visits').hidden=false}}).catch(()=>{});
 }
 </script>
 </body>
